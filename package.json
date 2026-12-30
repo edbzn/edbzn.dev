@@ -32,8 +32,8 @@
     "node": ">=20.x"
   },
   "dependencies": {
-    "@fontsource/merriweather": "^5.1.0",
-    "@fontsource/public-sans": "^5.1.1",
+    "@fontsource/merriweather": "^6.0.0",
+    "@fontsource/public-sans": "^6.0.0",
     "@giscus/react": "^3.0.0",
     "@mdx-js/react": "^3.1.0",
     "@raae/gatsby-remark-oembed": "0.3.3",
