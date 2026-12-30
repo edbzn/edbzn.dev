@@ -10,10 +10,10 @@ importers:
     dependencies:
       '@fontsource/merriweather':
         specifier: ^6.0.0
-        version: 6.0.1
+        version: 6.0.2
       '@fontsource/public-sans':
         specifier: ^6.0.0
-        version: 6.0.1
+        version: 6.0.2
       '@giscus/react':
         specifier: ^3.0.0
         version: 3.1.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1111,11 +1111,11 @@ packages:
   '@expo/sudo-prompt@9.3.2':
     resolution: {integrity: sha512-HHQigo3rQWKMDzYDLkubN5WQOYXJJE2eNqIQC2axC2iO3mHdwnIR7FgZVvHWtBwAdzBgAP0ECp8KqS8TiMKvgw==}
 
-  '@fontsource/merriweather@6.0.1':
-    resolution: {integrity: sha512-NNy0s7H9wHWsoNu3ZopXPMY27wBMJsBQkg6+9zrZD5n0OYOGuQd/FLdKIFv7SPcOsDdqswgXfVZa0wEv2WHgXg==}
+  '@fontsource/merriweather@6.0.2':
+    resolution: {integrity: sha512-wlQtsG37M+3tBxaYhkfHJdpKAVeArWGI/7nUrYCSNjaXoVjTQ+fOUjB1Plv2jlGMPngOQAOqiGI+UWw33c23dw==}
 
-  '@fontsource/public-sans@6.0.1':
-    resolution: {integrity: sha512-4Lw8/GBPAZFmGBvhi1qjmSQMEZ0eY6i1MBPHbglLetCNBV478ZGgOSoF6fqZ6J1XKjI8H1OHxPe4BVxBs3O6kQ==}
+  '@fontsource/public-sans@6.0.2':
+    resolution: {integrity: sha512-AonFgkKHO/HuKfi2/BO4Kij9oKZ53hQfMj2qcqeKuXeqzzywNPFmGhz0M67Cn2Bf18bnhewEhfOL22Zfa3yITA==}
 
   '@fortawesome/fontawesome-free@6.7.2':
     resolution: {integrity: sha512-JUOtgFW6k9u4Y+xeIaEiLr3+cjoUPiAuLXoyKOJSia6Duzb7pq+A76P9ZdPDoAoxHdHzq6gE9/jKBGXlZT8FbA==}
@@ -9528,9 +9528,9 @@ snapshots:
 
   '@expo/sudo-prompt@9.3.2': {}
 
-  '@fontsource/merriweather@6.0.1': {}
+  '@fontsource/merriweather@6.0.2': {}
 
-  '@fontsource/public-sans@6.0.1': {}
+  '@fontsource/public-sans@6.0.2': {}
 
   '@fortawesome/fontawesome-free@6.7.2': {}
 
