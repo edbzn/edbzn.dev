@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+
+/**
+ * Image of a post, as wide as the text column at most, linking to the
+ * original file. GIFs (to keep them animated) and SVGs are served as they are.
+ */
+const { src, alt = '', title } = Astro.props;
+const COLUMN_WIDTH = 698;
+const isRaster = !['gif', 'svg'].includes(src.format);
+const widths = [175, 349, 698, 1047, 1396, src.width].filter(
+  (width, i, all) => width <= src.width && all.indexOf(width) === i
+);
+---
+
+{isRaster ? (
+  <span
+    class="post-image"
+    style={{ maxWidth: `${Math.min(COLUMN_WIDTH, src.width)}px` }}
+  >
+    <a
+      class="post-image-link"
+      href={src.src}
+      style="display:block"
+      target="_blank"
+      rel="noopener"
+    >
+      <Image
+        src={src}
+        alt={alt}
+        title={title}
+        widths={widths}
+        sizes={`(max-width: ${COLUMN_WIDTH}px) 100vw, ${COLUMN_WIDTH}px`}
+      />
+    </a>
+  </span>
+) : (
+  <img src={src.src} alt={alt} title={title} />
+)}

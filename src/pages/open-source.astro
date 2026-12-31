@@ -1,0 +1,85 @@
+---
+import { ContributionList } from '../components/contribution-list';
+import { NpmDownloads } from '../components/npm-downloads';
+import { NxChampion } from '../components/nx-champion';
+import { Projects } from '../components/oss-projects';
+import { SideProjectList } from '../components/repo-list';
+import SectionTitle from '../components/SectionTitle.astro';
+import Layout from '../layouts/Layout.astro';
+import { getGitHubRepo, getLatestContributions } from '../lib/github';
+import { getNpmDownloads } from '../lib/npm-downloads';
+import { site } from '../site.config';
+import { rhythm } from '../utils/typography';
+
+const { github, npm } = site;
+const ossProjects = await Promise.all(
+  site.ossProjects.map(async (project) => ({
+    ...project,
+    repo: await getGitHubRepo(project.name),
+  }))
+);
+const sideProjects = await Promise.all(
+  site.sideProjects.map(async (name) => ({
+    name,
+    ...(await getGitHubRepo(name)),
+  }))
+);
+const commits = await getLatestContributions();
+const npmDownloads = await getNpmDownloads();
+
+const description =
+  "Projects I've created or contributed to, as an external contributor or core maintainer.";
+
+// "All …" link under a list
+const moreLinkStyle = {
+  display: 'inline-block',
+  marginTop: rhythm(0.8),
+  fontFamily: 'var(--font-sans)',
+  fontSize: '0.85rem',
+};
+---
+
+<Layout title="Open source" description={description}>
+  <section class="projects">
+    <SectionTitle>Open source</SectionTitle>
+    <p
+      style={{
+        marginTop: rhythm(-0.9),
+        marginBottom: rhythm(1),
+        fontFamily: 'var(--font-sans)',
+        fontSize: '0.9rem',
+        color: 'var(--text-secondary)',
+      }}
+    >
+      {description}
+    </p>
+
+    <Projects ossProjects={ossProjects} />
+
+    <NpmDownloads
+      npmDownloads={npmDownloads}
+      profileUrl={npm.profileUrl}
+      client:visible
+    />
+
+    <NxChampion />
+
+    <ContributionList commits={commits} />
+    <a
+      href={github.contributionsUrl}
+      class="text-link text-link--muted"
+      style={moreLinkStyle}
+    >
+      All contributions →
+    </a>
+
+    <SideProjectList repos={sideProjects} />
+    <a
+      href={github.reposUrl}
+      class="text-link text-link--muted"
+      style={moreLinkStyle}
+    >
+      All repositories →
+    </a>
+  </section>
+</Layout>

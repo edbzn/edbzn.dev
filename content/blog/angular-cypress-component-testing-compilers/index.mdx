@@ -5,7 +5,9 @@ description: "Cypress ships one toolchain to compile Angular component tests: we
 tags: [angular, performance, tooling]
 ---
 
-import { TestSetup, Scroll } from '../../../src/components/nx-bench';
+import Scroll from '../../../src/components/Scroll.astro';
+import { TestSetup } from '../../../src/components/nx-bench';
+import { ToolchainFlow } from '../../../src/components/cct-bench';
 import {
   WallTimeChart,
   StartupChart,
@@ -13,9 +15,7 @@ import {
   JitCostChart,
   MemoryChart,
   GapMatrix,
-  ToolchainFlow,
-} from '../../../src/components/cct-bench';
-import data from './data.json';
+} from './charts';
 
 Angular deprecated its webpack builders in v22, yet webpack is still the only way Cypress compiles Angular component tests out of the box. Cypress also runs on Vite, though, and Vite has several Angular toolchains, including a new one I wanted to try: OXC's experimental Angular compiler, written in Rust.
 
@@ -51,7 +51,7 @@ Why no esbuild toolchain? Cypress has no esbuild dev server for Angular componen
 
 Each toolchain spreads the work over three places: the dev server at startup, the dev server for each file the browser requests, and the browser itself. Where the templates get compiled depends on the mode. In AOT, the dev server compiles them. In JIT, the code keeps its decorators, and Angular compiles each template in the browser the first time its component mounts.
 
-<ToolchainFlow />
+<ToolchainFlow client:visible />
 
 Two kinds of steps cost time, and they grow with the project. A stacked step covers the whole project before the first test runs: Analog and `@angular/build` pay it at startup, webpack when the first spec is requested. Analog fast swaps the TypeScript program for a lighter scan, but it still reads the whole project. A template compile in the browser runs inside the tests, once per component: every JIT setup pays it.
 
@@ -76,7 +76,7 @@ The charts switch between three scenarios: **App + stress** (all 15 specs, 41 te
 
 Some setups have known issues. I kept them out of the timings, so every setup runs the same tests:
 
-<GapMatrix data={data} />
+<GapMatrix client:visible />
 
 What each one means:
 
@@ -96,7 +96,7 @@ Some limits don't show up in a test:
 
 From spawning Cypress to its exit. Switch to Stress, 1000 to see the compilers pull apart:
 
-<WallTimeChart data={data} />
+<WallTimeChart client:visible />
 
 OXC is the fastest in every scenario, and its lead grows with the project: with 1000 components, it takes **60%** less time than webpack.
 
@@ -106,13 +106,13 @@ Setups change rank as the project grows. SWC keeps up with OXC on App + stress, 
 
 The startup covers Cypress boot, the dev server, dependency pre-bundling and the first spec's compile:
 
-<StartupChart data={data} />
+<StartupChart client:visible />
 
 OXC and SWC transform files one at a time, on request, so their startup grows the least: **0.9 s** and **1.3 s** more at 1000 components. Analog builds a TypeScript program of the whole project before serving the first file: the bigger the project, the longer the wait, up to **2.7 s** more. Analog fast skips the program but still scans the whole project, and grows almost as much (**2.4 s**).
 
 Split into phases, the gap is the dev server start:
 
-<StartupPhasesChart data={data} />
+<StartupPhasesChart client:visible />
 
 OXC and SWC have their dev server ready in under **2 s**. The Analog-based setups spend that time analyzing the project, and webpack loses it later, compiling the first spec on demand.
 
@@ -120,7 +120,7 @@ OXC and SWC have their dev server ready in under **2 s**. The Analog-based setup
 
 JIT setups compile each template in the browser, the first time a component mounts. That compile runs inside the tests:
 
-<JitCostChart data={data} />
+<JitCostChart client:visible />
 
 With 1000 components, the JIT test bodies take almost **150%** longer than the AOT ones. AOT setups did that work in the dev server, before any test ran.
 
@@ -130,7 +130,7 @@ That's why SWC doesn't win at scale: it gives its fast startup back in the brows
 
 Peak PSS of the whole process tree: the CLI, Electron and the dev server. It's sampled every second, so on runs this short the peaks are approximate. PSS splits the pages Electron's processes share, where RSS counts them once per process.
 
-<MemoryChart data={data} />
+<MemoryChart client:visible />
 
 webpack needs the most memory, up to **3.7 GB** at the peak. Among the Vite setups, Analog fast is the lightest, probably because it holds no TypeScript program in memory, followed by SWC. `@angular/build` is the heaviest. On CI, that decides how many Cypress processes fit on one machine.
 

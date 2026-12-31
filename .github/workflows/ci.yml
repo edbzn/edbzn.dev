@@ -30,18 +30,19 @@ jobs:
         run: pnpm playwright install chromium --with-deps
       - run: pnpm build
         env:
-          GATSBY_IDEAS_API: ${{ vars.GATSBY_IDEAS_API }}
-          GATSBY_REACTIONS_API: ${{ vars.GATSBY_REACTIONS_API }}
-          GATSBY_TURNSTILE_SITE_KEY: ${{ vars.GATSBY_TURNSTILE_SITE_KEY }}
+          # The repository variables keep their original GATSBY_ names.
+          PUBLIC_IDEAS_API: ${{ vars.GATSBY_IDEAS_API }}
+          PUBLIC_REACTIONS_API: ${{ vars.GATSBY_REACTIONS_API }}
+          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.GATSBY_TURNSTILE_SITE_KEY }}
           COMMIT_SHA: ${{ github.sha }}
           # Authenticates the build-time GitHub API calls (repo cards in
-          # gatsby-node.js): 1,000 requests/hour instead of 60 per runner IP.
+          # src/lib/github.js): 1,000 requests/hour instead of 60 per runner IP.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7
         with:
-          name: public
-          path: public/
+          name: dist
+          path: dist/
           retention-days: 1
 
   e2e:
@@ -88,15 +89,15 @@ jobs:
       - name: Download build artifacts
         uses: actions/download-artifact@v8
         with:
-          name: public
-          path: public/
+          name: dist
+          path: dist/
       - name: Deploy
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          command: pages deploy public --project-name=blog
+          command: pages deploy dist --project-name=blog
 
   deploy-worker:
     permissions:

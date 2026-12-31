@@ -21,7 +21,7 @@ pnpm dev
 # → http://127.0.0.1:8787
 ```
 
-Set `GATSBY_IDEAS_API=http://127.0.0.1:8787` in the Gatsby site's `.env.development`
+Set `PUBLIC_IDEAS_API=http://127.0.0.1:8787` in the site's `.env.development`
 so the component hits the local worker.
 
 ## Deploy
@@ -30,7 +30,7 @@ so the component hits the local worker.
 pnpm deploy
 ```
 
-Then set `GATSBY_IDEAS_API=https://<your-worker>.workers.dev` (or a custom
+Then set `PUBLIC_IDEAS_API=https://<your-worker>.workers.dev` (or a custom
 route) for production builds.
 
 ## API

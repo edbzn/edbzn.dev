@@ -1,0 +1,137 @@
+---
+import { render } from 'astro:content';
+import { BenchChart } from '../../components/bench-chart';
+import Bio from '../../components/Bio.astro';
+import { BlogIdeas } from '../../components/blog-ideas';
+import { Comments } from '../../components/comments';
+import GitHubRepo from '../../components/GitHubRepo.astro';
+import GitHubRepoGrid from '../../components/GitHubRepoGrid.astro';
+import { LanguageIndicator } from '../../components/language-indicator';
+import Note from '../../components/Note.astro';
+import PostImage from '../../components/PostImage.astro';
+import { PostNav } from '../../components/post-nav';
+import { PostReactions } from '../../components/post-reactions';
+import { TableOfContents } from '../../components/table-of-contents';
+import * as tocStyles from '../../components/table-of-contents.module.css';
+import { Tags } from '../../components/tags';
+import { blogIdeas } from '../../data/blog-ideas';
+import Layout from '../../layouts/Layout.astro';
+import { getPosts } from '../../lib/posts';
+import { formatDate } from '../../utils/format-date';
+import { rhythm } from '../../utils/typography';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      // Three posts to read next: the closest newer ones, then older ones
+      relatedPosts: [
+        ...posts.slice(0, index).reverse(),
+        ...posts.slice(index + 1),
+      ]
+        .slice(0, 3)
+        .map(({ id, path, title }) => ({ id, path, title })),
+    },
+  }));
+}
+
+// Available in every post without an import
+const shortcodes = {
+  Note,
+  GitHubRepo,
+  GitHubRepoGrid,
+  BenchChart,
+  img: PostImage,
+};
+
+const { post, relatedPosts } = Astro.props;
+const { Content, headings } = await render(post.entry);
+---
+
+<Layout
+  title={post.title}
+  description={post.description}
+  canonical={post.canonical}
+  breadcrumb={post.title}
+  article
+>
+  <article>
+    <header>
+      <h1 style={{ marginTop: rhythm(1), marginBottom: 0 }}>{post.title}</h1>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          gap: '0.5rem',
+          marginTop: rhythm(0.5),
+          marginBottom: rhythm(0.5),
+        }}
+      >
+        <Tags tags={post.tags} />
+        <LanguageIndicator lang={post.lang} />
+      </div>
+      <p style={{ marginBottom: rhythm(2), fontWeight: 300 }}>
+        {post.draft ? (
+          <strong>
+            <span role="img" aria-label="wip">
+              🚧
+            </span>{' '}
+            Draft
+          </strong>
+        ) : (
+          formatDate(post.date, 'MMMM DD, YYYY')
+        )}
+      </p>
+    </header>
+    <div class={headings.length > 0 ? tocStyles.tocLayout : undefined}>
+      {headings.length > 0 && (
+        <aside class={tocStyles.tocRail}>
+          <TableOfContents headings={headings} client:load />
+        </aside>
+      )}
+      <section class="post-content" style={{ marginBottom: rhythm(2) }}>
+        <Content components={shortcodes} />
+      </section>
+    </div>
+    <div style={{ marginBottom: rhythm(2) }}>
+      <PostReactions slug={post.id} client:visible />
+    </div>
+    {/* Giscus discussions are titled after the post's original path (before
+         posts moved under /blog), e.g. "nobuild-angular/". Look them up by
+         that term rather than the current pathname so existing comments still
+         match. */}
+    <Comments term={`${post.id}/`} lang={post.lang ?? 'en'} client:idle />
+    <PostNav posts={relatedPosts} />
+    <section
+      style={{
+        margin: `${rhythm(2.4)} auto`,
+        fontFamily: 'var(--font-sans)',
+      }}
+    >
+      <div
+        style={{
+          fontSize: '1.1rem',
+          marginBottom: rhythm(0.6),
+          fontWeight: 'light',
+        }}
+      >
+        Blog ideas
+      </div>
+      <p
+        style={{
+          marginBottom: rhythm(0.8),
+          color: 'var(--text-secondary, var(--text-primary))',
+        }}
+      >
+        Upvote what you'd like me to write about next.
+      </p>
+      <BlogIdeas ideas={blogIdeas} client:visible />
+    </section>
+    <footer>
+      <Bio />
+    </footer>
+  </article>
+</Layout>

@@ -1,0 +1,32 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../../static/images/me.jpg';
+import { site } from '../site.config';
+import * as styles from './bio.module.css';
+import { Social } from './social';
+
+const { author, social } = site;
+---
+
+<div class={`bio box ${styles.bio}`}>
+  <Image
+    src={avatar}
+    alt={author}
+    class={styles.avatar}
+    width={88}
+    height={88}
+    densities={[1, 2]}
+    style="margin:0"
+  />
+  <p class={styles.name}>
+    {author}
+    <span class={styles.role}>Software engineer · France</span>
+  </p>
+  <p class={styles.text}>
+    I build tools and workflows that help engineering teams scale their
+    codebases and ship faster, with confidence.
+  </p>
+  <div class={styles.social}>
+    <Social social={social} />
+  </div>
+</div>

@@ -1,0 +1,259 @@
+---
+import '../styles/typography.css';
+import '@fontsource/merriweather/300.css';
+import '@fontsource/merriweather/400.css';
+import '@fontsource/merriweather/900.css';
+import '@fontsource/public-sans/100.css';
+import '@fontsource/public-sans/200.css';
+import '@fontsource/public-sans/300.css';
+import '@fontsource/public-sans/400.css';
+import '@fontsource/public-sans/500.css';
+import '@fontsource/public-sans/900.css';
+import '../styles/fonts.css';
+import '../styles/code-theme.css';
+import '../styles/main.css';
+
+// The same files as the @fontsource stylesheets, so these resolve to the
+// hashed URLs they point at.
+import merriweather400 from '@fontsource/merriweather/files/merriweather-latin-400-normal.woff2?url';
+import publicSans400 from '@fontsource/public-sans/files/public-sans-latin-400-normal.woff2?url';
+
+import { LazyAscii } from '../components/lazy-ascii';
+import Logo from '../components/Logo.astro';
+import { LogoProximityTrigger } from '../components/logo-proximity-trigger';
+import { NavLinks } from '../components/nav-links';
+import { Seo } from '../components/seo';
+import { ThemeToggle } from '../components/theme-toggle';
+import { site } from '../site.config';
+import { rhythm } from '../utils/typography';
+
+/**
+ * Shell of every page. `title`, `description`, `article` and `canonical` go to
+ * the head (see Seo); `breadcrumb` is the current sub page in the header.
+ */
+const { title, description, article, canonical, breadcrumb } = Astro.props;
+const { author, github } = site;
+
+// 404.html stands for the /404/ page
+const pathname = Astro.url.pathname.replace(/\/?(\.html)?$/, '/');
+
+// The blog (index, tag pages and articles) gets the black hole, Open source
+// the galaxy, every other page the globe.
+const scene = pathname.startsWith('/blog/')
+  ? 'black-hole'
+  : pathname.startsWith('/open-source/')
+    ? 'galaxy'
+    : 'globe';
+
+// Body text and the header/nav, on screen on every page. The other weights
+// load on demand behind metric-matched fallbacks (src/styles/fonts.css), and
+// so does Fira Code: code blocks don't wrap, so its swap doesn't move them.
+const preloadedFonts = [merriweather400, publicSans400];
+
+const appleIconSizes = [48, 72, 96, 144, 192, 256, 384, 512];
+// Inline, as some of these outrank the responsive rules of main.css
+const layoutStyle = {
+  // A column filling the page height: on short pages the content grows, which
+  // keeps the footer at the bottom of the window.
+  display: 'flex',
+  flexDirection: 'column',
+  flexGrow: 1,
+  width: '100%',
+  margin: '0 auto',
+  maxWidth: '698px',
+  hyphens: 'auto',
+  hyphenateLimitChars: '6 3 3',
+};
+const headerStyle = {
+  // See-through, blurring the page as it scrolls underneath
+  backgroundColor: 'color-mix(in srgb, var(--header-bg) 80%, transparent)',
+  backdropFilter: 'saturate(180%) blur(12px)',
+  '-webkit-backdrop-filter': 'saturate(180%) blur(12px)',
+  borderBottom: '1px solid var(--border-color)',
+  padding: '8px clamp(1.25rem, 3vw, 2rem)',
+  position: 'sticky',
+  top: 0,
+  zIndex: 100,
+  marginLeft: 'calc(-50vw + 50%)',
+  marginRight: 'calc(-50vw + 50%)',
+  width: '100vw',
+};
+const analyticsId = import.meta.env.PROD ? 'G-37Y43LZTLM' : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <Seo
+      title={title}
+      description={description}
+      article={article}
+      canonical={canonical}
+      pathname={pathname}
+    />
+    {preloadedFonts.map((href) => (
+      <link
+        rel="preload"
+        href={href}
+        as="font"
+        type="font/woff2"
+        crossorigin="anonymous"
+      />
+    ))}
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="edbzn.dev's RSS Feed"
+      href="/rss.xml"
+    />
+    <link rel="sitemap" type="application/xml" href="/sitemap-index.xml" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    {appleIconSizes.map((size) => (
+      <link
+        rel="apple-touch-icon"
+        sizes={`${size}x${size}`}
+        href={`/icons/icon-${size}x${size}.png`}
+      />
+    ))}
+    {analyticsId && (
+      <>
+        <script
+          is:inline
+          async
+          src={`https://www.googletagmanager.com/gtag/js?id=${analyticsId}`}
+        />
+        <script is:inline define:vars={{ analyticsId }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', analyticsId);
+        </script>
+      </>
+    )}
+    {/* Before the first paint, so the page doesn't flash in the wrong theme.
+         Without a saved choice, follow the system setting (see ThemeToggle). */}
+    <script is:inline>
+      (function () {
+        try {
+          const systemTheme =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+          const theme = localStorage.getItem('theme-choice') || systemTheme;
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          console.error('Error loading theme:', e);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="page">
+      <div style={layoutStyle}>
+        <LogoProximityTrigger client:idle />
+        <header class="site-header" style={headerStyle}>
+          <a
+            href="/"
+            aria-label="Home"
+            aria-current={pathname === '/' ? 'page' : undefined}
+            class="site-logo-link"
+            style="display:block;width:fit-content;box-shadow:none;font-family:var(--font-sans)"
+          >
+            <div style="display:flex;align-items:center">
+              <Logo />
+              <span
+                class="site-logo-text"
+                style="margin-left:12px;color:var(--text-primary);font-weight:400;font-size:0.9rem;letter-spacing:0"
+              >
+                edbzn.dev
+              </span>
+            </div>
+          </a>
+          <nav class="site-nav" aria-label="Main navigation">
+            <NavLinks pathname={pathname} breadcrumb={breadcrumb} client:load />
+          </nav>
+          <div class="site-header-actions">
+            <ThemeToggle client:load />
+          </div>
+        </header>
+        {/* Grows on short pages. `main` stays in block flow inside it, so its
+             margins still collapse with its first and last children's; a flex
+             item of its own, it would add them up instead. */}
+        <div style="flex-grow:1">
+          <main style={{ marginTop: rhythm(2), marginBottom: rhythm(2) }}>
+            <slot />
+          </main>
+        </div>
+        <LazyAscii scene={scene} client:idle />
+        {/* Full-bleed band mirroring the header, closing the page. */}
+        <footer
+          role="contentinfo"
+          class="site-footer"
+          style={{ marginTop: rhythm(2) }}
+        >
+          <div class="site-footer-inner">
+            <p class="site-footer-meta">
+              &copy;&nbsp;{new Date().getFullYear()}
+              {author}
+              <span aria-hidden="true"> · </span>
+              <a
+                href="https://creativecommons.org/licenses/by-sa/4.0"
+                class="text-link"
+              >
+                CC BY-SA 4.0
+              </a>
+            </p>
+            <ul class="site-footer-links">
+              <li>
+                <a
+                  href={github.sponsorUrl}
+                  class="site-footer-link site-footer-link--sponsor"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"></path>
+                  </svg>
+                  Sponsor
+                </a>
+              </li>
+              <li>
+                <a href="/rss.xml" class="site-footer-link">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <circle cx="2.5" cy="13.5" r="2"></circle>
+                    <path d="M1 6.5a.75.75 0 0 1 .75-.75 8.5 8.5 0 0 1 8.5 8.5.75.75 0 0 1-1.5 0 7 7 0 0 0-7-7A.75.75 0 0 1 1 6.5Z"></path>
+                    <path d="M1 1.75A.75.75 0 0 1 1.75 1 13.25 13.25 0 0 1 15 14.25a.75.75 0 0 1-1.5 0A11.75 11.75 0 0 0 1.75 2.5.75.75 0 0 1 1 1.75Z"></path>
+                  </svg>
+                  RSS
+                </a>
+              </li>
+              <li>
+                <a
+                  href={github.repositoryUrl}
+                  class="site-footer-link"
+                  title="Source code on GitHub"
+                >
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M11.93 8.5a4.002 4.002 0 0 1-7.86 0H.75a.75.75 0 0 1 0-1.5h3.32a4.002 4.002 0 0 1 7.86 0h3.32a.75.75 0 0 1 0 1.5Zm-1.43-.75a2.5 2.5 0 1 0-5 0 2.5 2.5 0 0 0 5 0Z"></path>
+                  </svg>
+                  {github.commitSha ? (
+                    <span class="site-footer-sha">
+                      {github.commitSha.slice(0, 7)}
+                    </span>
+                  ) : (
+                    'Source'
+                  )}
+                </a>
+              </li>
+            </ul>
+          </div>
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

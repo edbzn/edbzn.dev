@@ -5,12 +5,10 @@ description: "Three ways to turn an Nx test project into tasks: one per project,
 tags: [monorepo, performance, tooling]
 ---
 
+import CodeTabs from '../../../src/components/CodeTabs.astro';
+import Wide from '../../../src/components/Wide.astro';
+import { SplitModes, TestSetup } from '../../../src/components/nx-bench';
 import {
-  Wide,
-  Scroll,
-  TestSetup,
-  CodeTabs,
-  SplitModes,
   ScaleChart,
   WallBreakdown,
   TaskTimeline,
@@ -20,8 +18,7 @@ import {
   SetupMetricChart,
   AgentsRunBars,
   AgentTimeChart,
-} from '../../../src/components/nx-bench';
-import { runs, tax, timelines, limits, agents } from './data';
+} from './charts';
 
 Nx can run a test project in three ways: as one task, as one task per spec file, or as a few groups of specs. Smaller tasks run more in parallel, but each one has to start its test runner first.
 
@@ -31,7 +28,7 @@ I measured this with Cypress, Playwright and Vitest, on one machine and on Nx Ag
 
 Sharding and atomization both add a `-ci` target. It runs nothing itself, it just depends on its pieces:
 
-<SplitModes />
+<SplitModes client:visible />
 
 With 4 tasks in parallel, one long task leaves most of the parallelism unused. Sharding runs 3 tasks in parallel for only 3 startups, so it finishes first. Atomization uses all 4, but pays 12 startups and ends later.
 
@@ -170,7 +167,7 @@ The workspace generator, the shard plugin and the results are in the repository:
 
 Sharding is the fastest setup in both workloads:
 
-<ScaleChart runs={runs} />
+<ScaleChart client:visible />
 
 Switch the workload above:
 
@@ -181,7 +178,7 @@ Switch the workload above:
 
 Each run has two parts. The **work** is how long the run would take if 8 tasks always ran. The **idle tail** is the extra time when fewer than 8 run, mostly at the end.
 
-<WallBreakdown limits={limits} runs={runs} parallelSwitch={false} />
+<WallBreakdown client:visible />
 
 Splitting shrinks the tail but adds startups:
 
@@ -190,21 +187,21 @@ Splitting shrinks the tail but adds startups:
 
 The timeline shows the tail task by task. With slow projects at 12 projects, one big Cypress project runs alone for the last 284 s:
 
-<TaskTimeline timelines={timelines} />
+<TaskTimeline client:visible />
 
 Both splits use nearly all the parallelism. The default leaves much of it unused, most of all with slow projects:
 
-<SetupMetricChart runs={runs} metric="parallelism" />
+<SetupMetricChart metric="parallelism" client:visible />
 
 The reason is the longest task. In the default, it's a whole project, and the run can't end before it does. Sharding cuts it down to a shard, atomization to a single spec:
 
-<SetupMetricChart runs={runs} metric="longest" />
+<SetupMetricChart metric="longest" client:visible />
 
 ### Every extra task pays a startup
 
 For the same specs, each setup runs a very different number of tasks:
 
-<TaskCountChart runs={runs} />
+<TaskCountChart client:visible />
 
 Each of these tasks starts its runner first. Before its spec runs, a Cypress component-test atom does all this:
 
@@ -219,7 +216,7 @@ flowchart LR
 
 </Wide>
 
-<StartupTaxChart tax={tax} />
+<StartupTaxChart client:visible />
 
 The startup is the same with quick or slow specs. Cypress pays the most, almost 3 s per task.
 
@@ -229,7 +226,7 @@ These startups explain almost all the gap between atomization and sharding. At 1
 
 So the runner decides what a split costs:
 
-<RunnerChart runs={runs} />
+<RunnerChart client:visible />
 
 - **Cypress:** atomization is always slower than sharding, because every Cypress task starts slowly.
 - **Playwright and Vitest:** their startups are cheap, so atomization can win at 12 projects, where parallelism would otherwise go unused.
@@ -238,7 +235,7 @@ So the runner decides what a split costs:
 
 More, smaller tasks don't need more memory. With 8 tasks at a time, every setup uses about 8 GB at its busiest:
 
-<SetupMetricChart runs={runs} metric="memory" />
+<SetupMetricChart metric="memory" client:visible />
 
 ### Distributed on Nx Agents
 
@@ -255,7 +252,7 @@ Everything above ran on one machine. Here, Nx Cloud runs the slow-projects works
 
 **Agent boot** is the time from the start of the CI job until the first agent is ready. **Test time** is everything after that.
 
-<AgentsRunBars agents={agents} />
+<AgentsRunBars client:visible />
 
 - **Sharded is the fastest:** its tests take about 11 minutes.
 - **Atomized comes second,** about 6 minutes behind sharding.
@@ -264,7 +261,7 @@ Everything above ran on one machine. Here, Nx Cloud runs the slow-projects works
 
 That's the same order as on one machine.
 
-<AgentTimeChart agents={agents} />
+<AgentTimeChart client:visible />
 
 Sharding also uses the least agent time, and the default the most.
 

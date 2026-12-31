@@ -1,0 +1,14 @@
+---
+import { rhythm } from '../utils/typography';
+
+const style = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+  gap: rhythm(0.5),
+  margin: '2.25em calc(-1 * var(--card-bleed))',
+};
+---
+
+<div class="github-repo-grid" style={style}>
+  <slot />
+</div>

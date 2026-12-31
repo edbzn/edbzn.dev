@@ -1,0 +1,51 @@
+---
+import Bio from '../components/Bio.astro';
+import { OpenSourceSummary } from '../components/open-source-summary';
+import { PostTitleList } from '../components/post-title-list';
+import { Resume } from '../components/resume';
+import SectionTitle from '../components/SectionTitle.astro';
+import Layout from '../layouts/Layout.astro';
+import { getNpmDownloads } from '../lib/npm-downloads';
+import { getPosts } from '../lib/posts';
+import { site } from '../site.config';
+import { rhythm } from '../utils/typography';
+
+const latestPosts = (await getPosts())
+  .slice(0, 10)
+  .map(({ entry, ...post }) => post);
+const npmDownloads = await getNpmDownloads();
+---
+
+<Layout title="About me">
+  <Bio />
+
+  <section style={{ marginTop: rhythm(2) }}>
+    <SectionTitle>Resume</SectionTitle>
+    <Resume experiences={site.experiences} client:visible />
+  </section>
+
+  <section style={{ marginTop: rhythm(2) }}>
+    <SectionTitle>Latest posts</SectionTitle>
+    <PostTitleList posts={latestPosts} />
+    <a
+      href="/blog/"
+      class="text-link text-link--muted"
+      style={{
+        display: 'inline-block',
+        marginTop: rhythm(0.8),
+        fontFamily: 'var(--font-sans)',
+        fontSize: '0.85rem',
+      }}
+    >
+      All posts →
+    </a>
+  </section>
+
+  <section style={{ marginTop: rhythm(2) }}>
+    <SectionTitle>Open source</SectionTitle>
+    <OpenSourceSummary
+      projects={site.ossProjects}
+      npmDownloads={npmDownloads}
+    />
+  </section>
+</Layout>

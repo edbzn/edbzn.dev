@@ -1,0 +1,48 @@
+---
+import { blogIdeas } from '../data/blog-ideas';
+import Layout from '../layouts/Layout.astro';
+import { getPosts } from '../lib/posts';
+import { rhythm } from '../utils/typography';
+import { BlogIdeas } from './blog-ideas';
+import { PostList } from './post-preview';
+import SectionTitle from './SectionTitle.astro';
+import { TagIndex } from './tag-index';
+import * as styles from './tag-index.module.css';
+
+/** The blog, or with `tag` its posts with that tag. */
+const { tag } = Astro.props;
+const allPosts = await getPosts();
+// What the cards show: no content, which can't be passed to React
+const posts = allPosts
+  .filter((post) => !tag || post.tags.includes(tag))
+  .map(({ entry, ...post }) => post);
+---
+
+<Layout title={tag ? `${tag} posts` : 'All posts'}>
+  <div class={styles.layout}>
+    <aside class={styles.rail}>
+      <TagIndex posts={allPosts} activeTag={tag} />
+    </aside>
+    <section role="main" style={{ marginTop: rhythm(2) }}>
+      <SectionTitle>{tag ? `#${tag}` : 'All posts'}</SectionTitle>
+      <div style={{ marginTop: rhythm(1.4) }}>
+        <PostList posts={posts} />
+      </div>
+    </section>
+    {!tag && (
+      <section style={{ marginTop: rhythm(2) }}>
+        <SectionTitle>Blog ideas</SectionTitle>
+        <p
+          style={{
+            fontFamily: 'var(--font-sans)',
+            marginBottom: rhythm(0.8),
+            color: 'var(--text-primary)',
+          }}
+        >
+          Upvote what you'd like me to write about next.
+        </p>
+        <BlogIdeas ideas={blogIdeas} client:visible />
+      </section>
+    )}
+  </div>
+</Layout>

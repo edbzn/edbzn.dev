@@ -1,0 +1,15 @@
+---
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { getPosts } from '../../../lib/posts';
+import { slugifyTag } from '../../../utils/slugify-tag';
+
+export async function getStaticPaths() {
+  const tags = new Set((await getPosts()).flatMap((post) => post.tags));
+  return [...tags].map((tag) => ({
+    params: { tag: slugifyTag(tag) },
+    props: { tag },
+  }));
+}
+---
+
+<BlogIndex tag={Astro.props.tag} />

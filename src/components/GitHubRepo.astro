@@ -1,0 +1,16 @@
+---
+import { getGitHubRepo } from '../lib/github.js';
+import { GitHubRepoCard } from './github-repo';
+
+/** Repository card for posts: `<GitHubRepo name="owner/repo" />`. */
+const { name, description, url, img } = Astro.props;
+const repo = await getGitHubRepo(name);
+---
+
+<GitHubRepoCard
+  repo={repo}
+  name={name}
+  description={description}
+  url={url}
+  img={img}
+/>

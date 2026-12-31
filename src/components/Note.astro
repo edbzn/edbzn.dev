@@ -1,0 +1,14 @@
+---
+import * as styles from './note.module.css';
+
+/** Callout of a post. `type` is `note`, `tip` or `warning`. */
+const { type = 'note' } = Astro.props;
+const titles = { note: 'Note 📌', tip: 'Tip 💡', warning: 'Warning ⚠️' };
+---
+
+<div class={`${styles.container} ${styles[type] ?? ''}`}>
+  <div class={styles.title}>{titles[type]}</div>
+  <div style="font-style:italic">
+    <slot />
+  </div>
+</div>

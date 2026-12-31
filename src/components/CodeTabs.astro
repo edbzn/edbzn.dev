@@ -1,0 +1,47 @@
+---
+import * as styles from './nx-bench.module.css';
+
+/** Code blocks (its children) behind tabs, with an optional note per tab. */
+const { labels, notes = [] } = Astro.props;
+const html = await Astro.slots.render('default');
+const panels = html.match(/<pre[\s\S]*?<\/pre>/g) ?? [];
+if (panels.length !== labels.length) {
+  throw new Error(
+    `CodeTabs: ${labels.length} labels for ${panels.length} code blocks`
+  );
+}
+---
+
+<code-tabs class={styles.codeTabs} style="display:block">
+  <div class={styles.tabList} role="tablist">
+    {labels.map((label, i) => (
+      <button type="button" role="tab" aria-selected={String(i === 0)}>
+        {label}
+      </button>
+    ))}
+  </div>
+  {panels.map((panel, i) => (
+    <div role="tabpanel" hidden={i !== 0}>
+      {notes[i] && <p class={styles.tabNote}>{notes[i]}</p>}
+      <Fragment set:html={panel} />
+    </div>
+  ))}
+</code-tabs>
+
+<script>
+  class CodeTabs extends HTMLElement {
+    connectedCallback() {
+      const tabs = [...this.querySelectorAll('[role="tab"]')];
+      const panels = [...this.querySelectorAll('[role="tabpanel"]')];
+      tabs.forEach((tab, active) => {
+        tab.addEventListener('click', () => {
+          tabs.forEach((other, i) => {
+            other.setAttribute('aria-selected', String(i === active));
+            panels[i].toggleAttribute('hidden', i !== active);
+          });
+        });
+      });
+    }
+  }
+  customElements.define('code-tabs', CodeTabs);
+</script>

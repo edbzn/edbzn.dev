@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Page Not Found">
+  <h1>Not Found</h1>
+  {/* Intrinsic size, so the text below doesn't jump when it loads */}
+  <img
+    style="display:block;width:100%;height:auto"
+    width="480"
+    height="270"
+    src="/images/404.webp"
+    alt="Not Found"
+  />
+  <p>You just hit a route that doesn't exist... the sadness.</p>
+</Layout>

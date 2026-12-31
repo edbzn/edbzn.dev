@@ -1,9 +1,0 @@
-{
-  "name": "gatsby-remark-static-tweet",
-  "version": "0.0.0",
-  "main": "index.js",
-  "type": "module",
-  "dependencies": {
-    "unist-util-visit": "^5.0.0"
-  }
-}

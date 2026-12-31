@@ -1,2 +1,4 @@
 User-agent: *
-Disallow:
+Allow: /
+Sitemap: https://edbzn.dev/sitemap-index.xml
+Host: https://edbzn.dev

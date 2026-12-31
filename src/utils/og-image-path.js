@@ -8,13 +8,11 @@
  *   "/blog/my-post/"      -> "blog-my-post"
  *   "/blog/tags/angular"  -> "blog-tags-angular"
  */
-function ogImageSlug(pathname) {
+export function ogImageSlug(pathname) {
   const cleaned = (pathname || '/').replace(/^\/+|\/+$/g, '');
   return cleaned ? cleaned.replace(/\//g, '-') : 'home';
 }
 
-function ogImagePath(pathname) {
+export function ogImagePath(pathname) {
   return `/og/${ogImageSlug(pathname)}.png`;
 }
-
-module.exports = { ogImageSlug, ogImagePath };

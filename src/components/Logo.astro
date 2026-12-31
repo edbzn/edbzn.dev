@@ -1,0 +1,68 @@
+---
+// Compass rose of the header, animated by LogoProximityTrigger
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 100 100"
+  width="30px"
+  shape-rendering="geometricPrecision"
+>
+  <g class="logo-inner">
+    {/* Mask that punches a transparent circle through the
+                      compass rose so the page background shows through the
+                      center. */}
+    <defs>
+      <mask
+        id="compass-hole"
+        maskUnits="userSpaceOnUse"
+        x="0"
+        y="0"
+        width="100"
+        height="100"
+      >
+        <rect width="100" height="100" fill="white"></rect>
+        <circle cx="50" cy="50" r="7" fill="black"></circle>
+      </mask>
+    </defs>
+    {/* Outer ring (hollow donut via evenodd) */}
+    <path
+      d="M 50 8 A 42 42 0 1 0 50 92 A 42 42 0 1 0 50 8 Z M 50 12 A 38 38 0 1 1 50 88 A 38 38 0 1 1 50 12 Z"
+      fill="rgb(0,0,0)"
+      fill-rule="evenodd"
+    ></path>
+    {/* Cardinal ticks */}
+    <polygon points="49,2 51,2 51,8 49,8" fill="rgb(23,23,23)"></polygon>
+    <polygon points="92,49 98,49 98,51 92,51" fill="rgb(23,23,23)"></polygon>
+    <polygon points="49,92 51,92 51,98 49,98" fill="rgb(23,23,23)"></polygon>
+    <polygon points="2,49 8,49 8,51 2,51" fill="rgb(23,23,23)"></polygon>
+    {/* 8-ray compass rose — cardinal rays carry more visual
+                      weight than the thinner diagonal rays. The central
+                      circle is masked out so the background shows through. */}
+    <g mask="url(#compass-hole)">
+      {/* Diagonals */}
+      <polygon
+        points="68,32 55.2,49.2 50.8,44.8"
+        fill="rgb(23,23,23)"
+      ></polygon>
+      <polygon
+        points="68,68 50.8,55.2 55.2,50.8"
+        fill="rgb(23,23,23)"
+      ></polygon>
+      <polygon
+        points="32,68 44.8,50.8 49.2,55.2"
+        fill="rgb(23,23,23)"
+      ></polygon>
+      <polygon
+        points="32,32 49.2,44.8 44.8,49.2"
+        fill="rgb(23,23,23)"
+      ></polygon>
+      {/* Cardinals (bolder) */}
+      <polygon points="90,50 55,54.5 55,45.5" fill="rgb(23,23,23)"></polygon>
+      <polygon points="50,90 45.5,55 54.5,55" fill="rgb(23,23,23)"></polygon>
+      <polygon points="10,50 45,45.5 45,54.5" fill="rgb(23,23,23)"></polygon>
+      {/* North — red in every theme */}
+      <polygon points="50,10 54.5,45 45.5,45" fill="rgb(255,0,0)"></polygon>
+    </g>
+  </g>
+</svg>
