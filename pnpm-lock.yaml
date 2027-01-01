@@ -25,7 +25,7 @@ importers:
         version: 3.7.8
       '@fontsource/merriweather':
         specifier: ^6.0.0
-        version: 6.0.2
+        version: 6.0.3
       '@fontsource/public-sans':
         specifier: ^6.0.0
         version: 6.0.2
@@ -666,8 +666,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/merriweather@6.0.2':
-    resolution: {integrity: sha512-wlQtsG37M+3tBxaYhkfHJdpKAVeArWGI/7nUrYCSNjaXoVjTQ+fOUjB1Plv2jlGMPngOQAOqiGI+UWw33c23dw==}
+  '@fontsource/merriweather@6.0.3':
+    resolution: {integrity: sha512-LVM1t5RsatG9BFDkch5+nJb90lKv/gjaHWX6WXl9TsIwnA0bQTx88Un7jaMei9Qg8uvUop1dnesqBSJJrk3oAA==}
 
   '@fontsource/public-sans@6.0.2':
     resolution: {integrity: sha512-AonFgkKHO/HuKfi2/BO4Kij9oKZ53hQfMj2qcqeKuXeqzzywNPFmGhz0M67Cn2Bf18bnhewEhfOL22Zfa3yITA==}
@@ -4673,7 +4673,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/merriweather@6.0.2': {}
+  '@fontsource/merriweather@6.0.3': {}
 
   '@fontsource/public-sans@6.0.2': {}
 
