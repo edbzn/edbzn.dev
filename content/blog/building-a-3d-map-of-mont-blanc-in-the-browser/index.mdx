@@ -1,0 +1,150 @@
+---
+title: 'Fatcarto: building a 3D map of Mont Blanc in the browser'
+date: '2027-01-02'
+description: 'How Fatcarto draws the Mont Blanc massif in 3D in the browser: a Blood engine compiled to WebAssembly, WebGPU, and a map prepared from LiDAR.'
+tags: [performance, javascript]
+---
+
+import Wide from '../../../src/components/Wide.astro';
+
+[Fatcarto](https://fatcarto.com) is a 3D map of the Mont Blanc massif that runs in the browser. It shows the terrain under aerial photos, with the cliffs, trees and houses seen by LiDAR, and puts what you need to plan a day out on top: routes, huts, slope angles, live weather stations and the mountain forecast.
+
+![The Mont Blanc massif seen from the north in Fatcarto, with the names of its summits](./mont-blanc.jpg)
+
+It's a personal project, and it has no map library underneath. This post explains how it works.
+
+## Architecture
+
+Everything is drawn on the visitor's device. Cloudflare serves the page as static files, and one Worker does the rest: it serves the prepared map from R2, and relays and caches the services a browser can't call directly.
+
+<Wide>
+
+```mermaid
+flowchart LR
+    subgraph Browser
+        page["Page<br/>Svelte 5, JavaScript"] <--> engine["Engine<br/>Blood to WebAssembly"]
+        engine --> gpu["WebGPU<br/>or WebGL2"]
+    end
+    subgraph Cloudflare
+        worker["Worker"] --> r2[("R2")]
+    end
+    page --> worker
+    worker --> apis["Photos, forecasts,<br/>live stations"]
+```
+
+</Wide>
+
+- **The engine** handles the camera, picks what to draw and renders it.
+- **The page** is a Svelte 5 interface, with plain JavaScript for everything that talks to the engine.
+- **The prep tools** run offline. They turn elevation models and LiDAR scans into small files the browser can load.
+
+### The engine never fetches anything
+
+The engine has no network code. On each frame, JavaScript lets it draw, asks what it's missing, downloads that and hands the bytes back:
+
+```javascript
+function loop() {
+  engine.frame();
+
+  for (const key of engine.wanted_terrain_tiles(16 - inFlight)) {
+    fetchTile(key).then((bytes) => engine.add_terrain_tile(key, bytes));
+  }
+
+  requestAnimationFrame(loop);
+}
+```
+
+Photos and the files prepared from LiDAR follow the same pattern. Retries, priorities and caching stay in JavaScript, where they're easy to change, and the engine only deals with bytes.
+
+`frame()` draws only when something may have changed the picture, so a still map costs no GPU work.
+
+## From Rust to Blood
+
+The first version of the engine was written in Rust, with wgpu. In December 2026 I rewrote it in [Blood](https://blood-lang.org), a young memory-safe language without a garbage collector that compiles to WebAssembly.
+
+I ported the tests along with the code and compared both builds on the same views:
+
+| Blood against Rust | Result                                             |
+| ------------------ | -------------------------------------------------- |
+| WebAssembly, gzip  | 811 KB instead of 1,869 KB                         |
+| GPU time           | the same                                           |
+| CPU time per frame | up to 10% more on WebGPU, about 25% less on WebGL2 |
+| WebAssembly memory | 7 to 31% more                                      |
+
+The download is less than half the size, mostly at the price of some memory. Blood is still a pre-alpha, so the toolchain version is pinned.
+
+A small library replaces wgpu. It exposes the same calls on WebGPU and WebGL2, and the WGSL shaders are translated to GLSL at build time. If WebGPU fails as the map starts, the page reloads on WebGL2.
+
+## Terrain
+
+The massif spans three countries, and no detailed elevation model covers all of it. A prep tool merges the best source available at each place, from swisstopo's 2 m model to Copernicus at 30 m, into one pyramid of tiles. Each tile is a grid of 33 × 33 heights.
+
+At runtime, the engine walks that pyramid as a quadtree:
+
+- It skips what is off screen or behind the horizon, and splits tiles by their size on screen, up to 1,024 tiles per frame.
+- A tile whose heights haven't arrived borrows them from a coarser or finer one, so the ground has no holes.
+- When tiles split or merge, their pixels dissolve from one to the other over 300 ms instead of popping.
+- Coarser tiles draw the Alps out to about 200 km, for the horizon.
+
+The page asks for tiles in blocks of 4 × 4. A view takes about a hundred requests instead of more than a thousand.
+
+## LiDAR without the points
+
+IGN and swisstopo publish LiDAR scans of their side of the massif. Until January 2027, Fatcarto streamed those point clouds and decoded them in the browser. It looked good up close, but it was heavy, and the gaps between points always had to be hidden.
+
+Now the scans are turned into triangles ahead of time: the ground with its cliffs and overhangs, the trees with their height and species, the houses and the pylons.
+
+![The Aiguille du Midi in Fatcarto, its cliffs and buildings drawn from LiDAR](./aiguille-du-midi.jpg)
+
+The browser does much less work for it:
+
+| Prepared map against points | Result                     |
+| --------------------------- | -------------------------- |
+| First visit over Chamonix   | 44 MB instead of 77 MB     |
+| First visit over the valley | 46 MB instead of 116 MB    |
+| GPU time on a desktop card  | a quarter to a third of it |
+
+Some things are lost. Cars, terraces and low plants are gone. Others are plausible rather than surveyed: a scan from above doesn't see a façade, so windows and shutters are worked out from what IGN's building database knows, such as the number of storeys.
+
+![Chamonix in Fatcarto, with its houses and trees](./chamonix.jpg)
+
+## Light
+
+Aerial photos already contain the light of the day they were taken. The engine divides that shading out, then lights the ground again for the hour on screen, with the real position of the sun and the moon.
+
+The sky, the light bounced by the slopes across the valley, cast shadows and the haze come on top. Snow and glacier ice get their own reflections, so a low sun puts a sheen on them.
+
+## Weather in 3D
+
+The forecast is drawn in the scene rather than on a flat overlay. It needs a free account.
+
+- **Wind** flows as animated streaks on 15 layers, from 1,000 to 5,000 m.
+- **Clouds** are volumes, ray-marched at half resolution and blended with the terrain by depth. They shade the ground below them.
+- **Rain and snow** fall between the cloud base and the ground.
+
+The data comes from [Open-Meteo](https://open-meteo.com). By default, each hour uses the finest model that reaches it: AROME and ICON-D2 for the first day or two, then others up to a week. The Worker fetches each forecast once for everyone and keeps it until the model's next run.
+
+When only the particles move, the engine keeps the rest of the scene and draws them over it. That takes about 0.2 ms of GPU time instead of 5 ms or more.
+
+## Running on any device
+
+The same map has to run on a desktop graphics card and on a phone. Four presets, from Low to Ultra, set what is drawn, and what a preset doesn't draw isn't downloaded either.
+
+Auto moves between them by measuring frame, CPU and GPU times. It aims for 60 fps on desktop, and keeps detail down to 30 fps on phones. A slow network also limits what it loads.
+
+## Build and tests
+
+The repository is an [Nx](https://nx.dev) workspace, with the Blood packages, the web app, the Worker and the scripts as projects. CI only checks the projects a change affects, and reuses the engine's WebAssembly when its sources haven't changed.
+
+Beyond unit tests, headless browser scripts check the controls and the WebGL2 fallback. Another one renders the same views on WebGPU and WebGL2 and fails when the pictures differ.
+
+## Data and credits
+
+Fatcarto is possible because public agencies and communities open their data:
+
+- **Elevation and LiDAR:** IGN, swisstopo, Mapterhorn, Regione Autonoma Valle d'Aosta, TINITALY (INGV) and Copernicus.
+- **Aerial photos:** IGN, swisstopo and AGEA.
+- **Places and routes:** OpenStreetMap, camptocamp, Skitour, refuges.info and the FFVL.
+- **Forecasts:** Open-Meteo, with models from Météo-France, DWD, MeteoSwiss, ECMWF and others.
+
+The best way to see it all is to [open the map](https://fatcarto.com).
