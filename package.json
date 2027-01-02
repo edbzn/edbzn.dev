@@ -9,7 +9,6 @@
   "scripts": {
     "build": "astro build",
     "develop": "astro dev --port 8000",
-    "develop:worker": "pnpm --dir workers/ideas dev",
     "develop:reactions": "pnpm --dir workers/reactions dev",
     "format": "prettier --write \"**/*.{js,jsx,mjs,astro,json,css}\"",
     "start": "astro dev --port 8000",

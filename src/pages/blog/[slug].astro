@@ -2,7 +2,6 @@
 import { render } from 'astro:content';
 import { BenchChart } from '../../components/bench-chart';
 import Bio from '../../components/Bio.astro';
-import { BlogIdeas } from '../../components/blog-ideas';
 import { Comments } from '../../components/comments';
 import GitHubRepo from '../../components/GitHubRepo.astro';
 import GitHubRepoGrid from '../../components/GitHubRepoGrid.astro';
@@ -14,7 +13,6 @@ import { PostReactions } from '../../components/post-reactions';
 import { TableOfContents } from '../../components/table-of-contents';
 import * as tocStyles from '../../components/table-of-contents.module.css';
 import { Tags } from '../../components/tags';
-import { blogIdeas } from '../../data/blog-ideas';
 import Layout from '../../layouts/Layout.astro';
 import { getPosts } from '../../lib/posts';
 import { formatDate } from '../../utils/format-date';
@@ -105,31 +103,6 @@ const { Content, headings } = await render(post.entry);
          match. */}
     <Comments term={`${post.id}/`} lang={post.lang ?? 'en'} client:idle />
     <PostNav posts={relatedPosts} />
-    <section
-      style={{
-        margin: `${rhythm(2.4)} auto`,
-        fontFamily: 'var(--font-sans)',
-      }}
-    >
-      <div
-        style={{
-          fontSize: '1.1rem',
-          marginBottom: rhythm(0.6),
-          fontWeight: 'light',
-        }}
-      >
-        Blog ideas
-      </div>
-      <p
-        style={{
-          marginBottom: rhythm(0.8),
-          color: 'var(--text-secondary, var(--text-primary))',
-        }}
-      >
-        Upvote what you'd like me to write about next.
-      </p>
-      <BlogIdeas ideas={blogIdeas} client:visible />
-    </section>
     <footer>
       <Bio />
     </footer>

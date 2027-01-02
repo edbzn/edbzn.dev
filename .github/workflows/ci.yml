@@ -31,9 +31,7 @@ jobs:
       - run: pnpm build
         env:
           # The repository variables keep their original GATSBY_ names.
-          PUBLIC_IDEAS_API: ${{ vars.GATSBY_IDEAS_API }}
           PUBLIC_REACTIONS_API: ${{ vars.GATSBY_REACTIONS_API }}
-          PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.GATSBY_TURNSTILE_SITE_KEY }}
           COMMIT_SHA: ${{ github.sha }}
           # Authenticates the build-time GitHub API calls (repo cards in
           # src/lib/github.js): 1,000 requests/hour instead of 60 per runner IP.
@@ -99,29 +97,12 @@ jobs:
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
           command: pages deploy dist --project-name=blog
 
-  deploy-worker:
-    permissions:
-      contents: read
-    runs-on: ubuntu-latest
-    needs: [build, e2e]
-    # Only deploy the Worker on pushes to main.
-    if: github.ref == 'refs/heads/main'
-    steps:
-      - uses: actions/checkout@v7
-      - name: Deploy Worker
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: workers/ideas
-          wranglerVersion: '4'
-          command: deploy
-
   deploy-reactions-worker:
     permissions:
       contents: read
     runs-on: ubuntu-latest
     needs: [build, e2e]
+    # Only deploy the Worker on pushes to main.
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v7

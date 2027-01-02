@@ -1,9 +1,7 @@
 ---
-import { blogIdeas } from '../data/blog-ideas';
 import Layout from '../layouts/Layout.astro';
 import { getPosts } from '../lib/posts';
 import { rhythm } from '../utils/typography';
-import { BlogIdeas } from './blog-ideas';
 import { PostList } from './post-preview';
 import SectionTitle from './SectionTitle.astro';
 import { TagIndex } from './tag-index';
@@ -29,20 +27,5 @@ const posts = allPosts
         <PostList posts={posts} />
       </div>
     </section>
-    {!tag && (
-      <section style={{ marginTop: rhythm(2) }}>
-        <SectionTitle>Blog ideas</SectionTitle>
-        <p
-          style={{
-            fontFamily: 'var(--font-sans)',
-            marginBottom: rhythm(0.8),
-            color: 'var(--text-primary)',
-          }}
-        >
-          Upvote what you'd like me to write about next.
-        </p>
-        <BlogIdeas ideas={blogIdeas} client:visible />
-      </section>
-    )}
   </div>
 </Layout>
