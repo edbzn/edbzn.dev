@@ -67,7 +67,7 @@ importers:
         version: 6.2.0
       satori:
         specifier: ^0.67.0
-        version: 0.67.2
+        version: 0.67.3
       shiki:
         specifier: ^4.0.0
         version: 4.8.3
@@ -3566,8 +3566,8 @@ packages:
     resolution: {integrity: sha512-Nf4eMGE2O5vnJG7KPCRyksWS9gVKSYoUWtPeMXRRxwZSPVQhSGtL602xVYS65LvMkHmkvKa7xpauF0+/5pPwrg==}
     hasBin: true
 
-  satori@0.67.2:
-    resolution: {integrity: sha512-WV+LGfQ/gYJvkONCI9Xq3NBW4mxLoMHOTGfyUvoh0sounlvugUFplKf81Pi4kjIiAtkO6uluIdOCikrp6aNJCw==}
+  satori@0.67.3:
+    resolution: {integrity: sha512-8baL8eyPiVYzH73H/UOHvTNbd3mZDlALOd8GUnZ0SlsWHN3fuTeQwPIWoyKzLJO15Zj5o56yRtkdVaBv7WOQWg==}
     engines: {node: '>=16'}
 
   satteri@0.11.7:
@@ -8071,7 +8071,7 @@ snapshots:
     dependencies:
       suf-log: 2.5.3
 
-  satori@0.67.2:
+  satori@0.67.3:
     dependencies:
       '@shuding/opentype.js': 1.4.0-beta.0
       css-background-parser: 0.1.0
