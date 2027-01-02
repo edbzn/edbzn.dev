@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import { BenchChart } from '../../components/bench-chart';
 import Bio from '../../components/Bio.astro';
 import { Comments } from '../../components/comments';
+import Embed from '../../components/Embed.astro';
 import GitHubRepo from '../../components/GitHubRepo.astro';
 import GitHubRepoGrid from '../../components/GitHubRepoGrid.astro';
 import { LanguageIndicator } from '../../components/language-indicator';
@@ -41,6 +42,7 @@ const shortcodes = {
   GitHubRepo,
   GitHubRepoGrid,
   BenchChart,
+  Embed,
   img: PostImage,
 };
 
@@ -108,3 +110,7 @@ const { Content, headings } = await render(post.entry);
     </footer>
   </article>
 </Layout>
+
+<script>
+  import '../../scripts/embeds.js';
+</script>

@@ -11,3 +11,8 @@ id = "1427717347d849a483ae2893105d7bf5"
 
 [observability]
 enabled = true
+
+# Errors only: the log of each request would hold the visitor's IP address
+[observability.logs]
+enabled = true
+invocation_logs = false

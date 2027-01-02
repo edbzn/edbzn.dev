@@ -531,27 +531,116 @@ a.box:hover {
   color: var(--accent-color);
 }
 
-.iframe {
-  width: 100%;
+/* Third-party embeds (see embed-render.js): a placeholder until clicked. The
+   placeholder is also used by the comments. */
+.embed {
   height: 500px;
-  border: 0;
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-/* YouTube player (see remark-youtube.js) */
-.video-embed {
-  position: relative;
   margin-bottom: 1.0725rem;
-  padding-bottom: 75%;
 }
 
-.video-embed iframe {
-  position: absolute;
-  inset: 0;
+.embed--video {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+
+.embed iframe {
+  display: block;
   width: 100%;
   height: 100%;
+  margin: 0;
   border: 0;
+  border-radius: 4px;
+}
+
+.embed-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background-color: var(--note-bg);
+  font-family: var(--font-sans);
+  text-align: center;
+}
+
+.embed-placeholder p {
+  max-width: 28rem;
+  margin: 0;
+}
+
+.embed-title {
+  font-weight: 500;
+}
+
+.embed-notice {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Consent banner (see Consent.astro) */
+.consent {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 200;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem 1.5rem;
+  box-sizing: border-box;
+  max-width: 698px;
+  margin: 0 auto;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--bg-secondary);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.consent[hidden] {
+  display: none;
+}
+
+.consent-text {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
+.consent-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The same for accepting and refusing: neither may stand out */
+.consent-button {
+  min-width: 6rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--text-secondary);
+  border-radius: 4px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.consent-button:hover {
+  background-color: var(--nav-active-bg);
+}
+
+.consent-button:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
 }
 
 a.anchor {
@@ -1473,6 +1562,14 @@ p > img {
   box-shadow: none;
   text-decoration: none;
   transition: color 0.15s ease;
+}
+
+button.site-footer-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
 }
 
 .site-footer-link:hover {

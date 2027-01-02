@@ -1,0 +1,7 @@
+---
+import { renderEmbed } from '../markdown/embed-render.js';
+
+/** Third-party embed of a post, loaded on click. See renderEmbed for props. */
+---
+
+<Fragment set:html={renderEmbed(Astro.props)} />

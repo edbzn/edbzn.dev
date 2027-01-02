@@ -118,10 +118,10 @@ Note that using this technique, the router re-creates layout components only whe
 
 Here is an interacting example created by [Josip Bojčić](https://github.com/jbojcic1) using the nested router trick and multiple layouts.
 
-<iframe
+<Embed
+  provider="StackBlitz"
   src="https://layout-components.stackblitz.io"
-  className="iframe"
   title="Layout components"
-></iframe>
+/>
 
 There is [an other approach](https://stackblitz.com/github/jbojcic1/angular-routing-example/tree/routing-reuse-layout-example-3-with-subscribing-to-route-events) using router events and router data. This approach doesn't come with a nested `<router-outlet>` but at the end it looks less robust. We cannot create multiple layouts because it relies on conditional templating.

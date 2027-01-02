@@ -174,8 +174,11 @@ describe('Accessibility tests', () => {
     // posts moved under /blog. Giscus must look it up by that term, not by
     // the current pathname ("blog/nobuild-angular/"), or comments vanish.
     cy.visit('/blog/nobuild-angular/');
-    // The widget mounts as the reader scrolls towards it
-    cy.get('#comments').scrollIntoView();
+    // Nothing is requested from giscus before the reader asks for comments
+    cy.get('giscus-widget').should('not.exist');
+    // The button does nothing until the component is hydrated
+    cy.get('astro-island[component-export="Comments"]:not([ssr])');
+    cy.get('#comments').contains('button', 'Load comments').click();
     cy.get('giscus-widget', { timeout: 10000 })
       .shadow()
       .find('iframe')

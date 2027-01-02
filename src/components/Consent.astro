@@ -1,0 +1,139 @@
+---
+/**
+ * Consent banner, and the only place that loads Google Analytics: nothing is
+ * requested from Google, and no cookie set, before the visitor accepts.
+ * Refusing takes one click, like accepting. The choice is asked again after
+ * six months, and can be changed at any time with a `data-consent-open`
+ * button (in the footer and on /privacy/).
+ */
+// Visits aren't measured in development
+const analyticsId = import.meta.env.PROD ? 'G-37Y43LZTLM' : undefined;
+---
+
+<section
+  id="consent"
+  class="consent"
+  aria-label="Cookie consent"
+  data-analytics-id={analyticsId}
+  hidden
+>
+  <p class="consent-text">
+    May I use Google Analytics cookies to see which posts are read? They are
+    optional, and the site works the same without them.{' '}
+    <a href="/privacy/">Privacy policy</a>
+  </p>
+  <div class="consent-actions">
+    <button type="button" class="consent-button" data-consent="refused">
+      Refuse
+    </button>
+    <button type="button" class="consent-button" data-consent="accepted">
+      Accept
+    </button>
+  </div>
+</section>
+
+<script>
+  const STORAGE_KEY = 'edbzn:consent';
+  const DAY = 24 * 60 * 60 * 1000;
+  const CHOICE_LIFETIME = 182 * DAY;
+  // In seconds: 13 months, counted from the first visit
+  const COOKIE_LIFETIME = 395 * 24 * 60 * 60;
+
+  const banner = document.getElementById('consent');
+  const analyticsId = banner.dataset.analyticsId;
+  let analyticsLoaded = false;
+  let opener = null;
+
+  /** 'accepted', 'refused', or null when there is no current choice. */
+  const readChoice = () => {
+    try {
+      const { analytics, date } = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Date.now() - date < CHOICE_LIFETIME ? analytics : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const saveChoice = (analytics) => {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ analytics, date: Date.now() })
+      );
+    } catch {
+      /* private mode: asked again on the next page */
+    }
+  };
+
+  const loadAnalytics = () => {
+    if (!analyticsId || analyticsLoaded) return;
+    analyticsLoaded = true;
+    window[`ga-disable-${analyticsId}`] = false;
+    window.dataLayer = window.dataLayer || [];
+    // gtag.js only reads `arguments` objects, not arrays
+    function gtag(..._args) {
+      window.dataLayer.push(arguments);
+    }
+    gtag('js', new Date());
+    gtag('set', {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+    gtag('config', analyticsId, {
+      cookie_expires: COOKIE_LIFETIME,
+      cookie_update: false,
+    });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${analyticsId}`;
+    document.head.append(script);
+  };
+
+  /** Also clears the cookies set before the site asked for consent. */
+  const clearAnalytics = () => {
+    if (analyticsId) window[`ga-disable-${analyticsId}`] = true;
+    const names = document.cookie
+      .split('; ')
+      .map((cookie) => cookie.split('=')[0])
+      .filter((name) => /^_ga(_|$)/.test(name));
+    // Analytics sets them on the widest domain it can
+    const labels = location.hostname.split('.');
+    const domains = labels.map((_, i) => labels.slice(i).join('.'));
+    for (const name of names) {
+      document.cookie = `${name}=; path=/; max-age=0`;
+      for (const domain of domains) {
+        document.cookie = `${name}=; path=/; max-age=0; domain=${domain}`;
+      }
+    }
+  };
+
+  const apply = (choice) => {
+    if (choice === 'accepted') loadAnalytics();
+    else clearAnalytics();
+  };
+
+  const choice = readChoice();
+  apply(choice);
+  // Global Privacy Control is a refusal already: don't ask
+  banner.hidden = choice !== null || navigator.globalPrivacyControl === true;
+
+  banner.addEventListener('click', (event) => {
+    const picked = event.target.closest('[data-consent]')?.dataset.consent;
+    if (!picked) return;
+    saveChoice(picked);
+    apply(picked);
+    banner.hidden = true;
+    opener?.focus();
+    opener = null;
+    // Already running on this page: only a reload removes it
+    if (picked === 'refused' && analyticsLoaded) location.reload();
+  });
+
+  document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-consent-open]');
+    if (!button) return;
+    opener = button;
+    banner.hidden = false;
+    banner.querySelector('button').focus();
+  });
+</script>

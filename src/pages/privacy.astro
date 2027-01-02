@@ -1,0 +1,217 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../site.config';
+
+const { author, email, github } = site;
+---
+
+<Layout
+  title="Privacy & legal"
+  description="What edbzn.dev does with your data, the cookies it uses, and who publishes it."
+>
+  <h1>Privacy &amp; legal</h1>
+  <p>
+    <em>Last updated on January 2, 2027.</em>
+  </p>
+  <p>
+    In short: you can read this blog without being tracked. Audience measurement
+    is off until you accept it, and comments, videos and demos contact other
+    services only when you load them. There are no ads, no accounts, and your
+    data is never sold.
+  </p>
+
+  <h2>Who is responsible</h2>
+  <p>
+    {author} publishes this site, as an individual, and is the controller of the
+    personal data described here. For any question or request, write to{' '}
+    <a href={`mailto:${email}`}>{email}</a>.
+  </p>
+
+  <h2>What is processed, and why</h2>
+
+  <h3>Serving the site</h3>
+  <p>
+    Cloudflare hosts the site. To deliver pages and block attacks, it processes
+    your IP address and the technical details your browser sends with each
+    request. The legal basis is my legitimate interest in running a site that is
+    available and secure. Cloudflare keeps this data as described in its{' '}
+    <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>.
+  </p>
+
+  <h3>Audience measurement, if you accept it</h3>
+  <p>
+    With your consent, Google Analytics records the pages you view, where you
+    came from, your approximate location, and your type of device and browser,
+    under a random identifier stored in a cookie. I use it to see which posts
+    are read. Advertising features are turned off, and Google states that it
+    doesn't log or store the IP addresses of visitors from the EU. The data is
+    kept for 14 months at most. Nothing is sent to Google if you refuse or don't
+    answer.
+  </p>
+  <p>
+    You can change your mind at any time. Withdrawing consent stops the
+    measurement and deletes the cookies.
+  </p>
+  <p>
+    <button type="button" class="consent-button" data-consent-open>
+      Cookie settings
+    </button>
+  </p>
+
+  <h3>Reactions to posts</h3>
+  <p>
+    When you react to a post with an emoji, a fingerprint (SHA-256 hash)
+    computed from your IP address, the post and the emoji is stored at
+    Cloudflare for 30 days, then deleted automatically. The address itself isn't
+    stored. The legal basis is my legitimate interest in preventing repeated
+    votes. The totals shown under posts aren't linked to anyone.
+  </p>
+
+  <h3 id="comments-and-embeds">Comments and embeds</h3>
+  <p>
+    Comments, videos and interactive demos come from other services. They are
+    loaded only when you click, which is your consent to contact the service for
+    that page. It then receives your IP address and browser details, may set its
+    own cookies, and acts under its own privacy policy:
+  </p>
+  <ul>
+    <li>
+      comments:{' '}
+      <a href="https://github.com/giscus/giscus/blob/main/PRIVACY-POLICY.md">
+        giscus
+      </a>{' '}
+      and{' '}
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">
+        GitHub
+      </a>
+      . Comments you post are public on GitHub Discussions, where you can edit
+      or delete them;
+    </li>
+    <li>
+      videos: <a href="https://policies.google.com/privacy">YouTube (Google)</a>
+      ;
+    </li>
+    <li>
+      demos: <a href="https://stackblitz.com/privacy-policy">StackBlitz</a> and{' '}
+      <a href="https://codesandbox.io/legal/privacy">CodeSandbox</a>.
+    </li>
+  </ul>
+
+  <h3>People mentioned in posts</h3>
+  <p>
+    Posts may show public information from GitHub and X, such as a name, a
+    username, a profile picture or a public message, to credit or quote its
+    author. The legal basis is my legitimate interest in citing sources. If this
+    is about you and you want it removed, write to me.
+  </p>
+
+  <h3>Emails</h3>
+  <p>
+    If you write to me, I use your address and message to answer you, and delete
+    them once they are no longer needed for that.
+  </p>
+
+  <h2>Cookies and browser storage</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Purpose</th>
+        <th>Set</th>
+        <th>Kept</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <code>_ga</code>, <code>_ga_*</code>
+        </td>
+        <td>Google Analytics cookies, to tell visitors and visits apart</td>
+        <td>Only if you accept</td>
+        <td>13 months</td>
+      </tr>
+      <tr>
+        <td>
+          <code>edbzn:consent</code>
+        </td>
+        <td>Remembers your cookie choice</td>
+        <td>When you choose</td>
+        <td>Asked again after 6 months</td>
+      </tr>
+      <tr>
+        <td>
+          <code>theme-choice</code>
+        </td>
+        <td>Remembers the theme you picked</td>
+        <td>When you use the theme button</td>
+        <td>Until you clear it</td>
+      </tr>
+      <tr>
+        <td>
+          <code>edbzn:reactions:reacted</code>
+        </td>
+        <td>Remembers the posts you reacted to</td>
+        <td>When you react</td>
+        <td>Until you clear it</td>
+      </tr>
+      <tr>
+        <td>
+          <code>giscus-session</code>
+        </td>
+        <td>Keeps you signed in to comments</td>
+        <td>When you sign in to comment</td>
+        <td>Until you sign out</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    All but the first line are browser storage entries rather than cookies. They
+    only serve features you use, so they don't require consent.
+  </p>
+
+  <h2>Transfers outside the EU</h2>
+  <p>
+    Cloudflare and Google are American companies and may process data in the
+    United States. They rely on the EU–US Data Privacy Framework and on the
+    European Commission's standard contractual clauses, included in the{' '}
+    <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Cloudflare</a>{' '}
+    and <a href="https://business.safety.google/adsprocessorterms/">Google</a>{' '}
+    data processing terms.
+  </p>
+
+  <h2>Your rights</h2>
+  <p>
+    You can ask for access to your data, its correction, its deletion, its
+    restriction or a copy you can reuse, object to processing based on
+    legitimate interest, and withdraw your consent at any time. Write to{' '}
+    <a href={`mailto:${email}`}>{email}</a>; I answer within a month. As the
+    site doesn't know who its visitors are, I may need details from you to find
+    your data.
+  </p>
+  <p>
+    You can also complain to the{' '}
+    <a href="https://www.cnil.fr/en/plaintes">CNIL</a> in France, or to the{' '}
+    <a href="https://www.edpb.europa.eu/about-edpb/about-edpb/members_en">
+      data protection authority
+    </a>{' '}
+    of the EU country where you live or work. No decision is made about you
+    automatically.
+  </p>
+
+  <h2>Legal notice</h2>
+  <ul>
+    <li>
+      Publisher and editor: {author}, <a href={`mailto:${email}`}>{email}</a>
+    </li>
+    <li>
+      Host: Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107,
+      United States, +1 888 993 5273,{' '}
+      <a href="https://www.cloudflare.com">cloudflare.com</a>
+    </li>
+    <li>
+      Content:{' '}
+      <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>,{' '}
+      <a href={github.repositoryUrl}>source code on GitHub</a>
+    </li>
+  </ul>
+</Layout>

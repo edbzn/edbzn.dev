@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
+import { selfHostImages } from './src/integrations/self-host-images.js';
 import { rehypeExcerpt } from './src/markdown/rehype-excerpt.js';
 import { remarkGitHubLinks } from './src/markdown/remark-github-links.js';
 import { remarkHeadingAnchors } from './src/markdown/remark-heading-anchors.js';
@@ -82,7 +83,7 @@ export default defineConfig({
   redirects: redirects(),
   prefetch: { prefetchAll: true },
   devToolbar: { enabled: false },
-  integrations: [mdx(), react(), sitemap()],
+  integrations: [mdx(), react(), sitemap(), selfHostImages()],
   markdown: {
     // Highlighted by remarkShiki
     syntaxHighlight: false,
