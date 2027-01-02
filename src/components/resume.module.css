@@ -9,6 +9,7 @@
   --rail-width: 12px;
   --gap: 1.25rem;
   --row-padding: 0.85rem;
+  --logo-size: 28px;
   position: relative;
 }
 
@@ -135,12 +136,23 @@
 }
 
 .logo {
-  width: 20px;
-  height: 20px;
+  box-sizing: border-box;
+  width: var(--logo-size);
+  height: var(--logo-size);
   margin: 0;
+  /* The square that fits in the circle */
+  padding: 4px;
   object-fit: contain;
-  border-radius: 2px;
+  border-radius: 50%;
+  /* In every theme: some logos are too dark for a dark background */
+  background-color: #fff;
+  box-shadow: 0 0 0 1px var(--border-color);
   flex-shrink: 0;
+}
+
+.logoFills {
+  padding: 0;
+  object-fit: cover;
 }
 
 .blockLink {
@@ -174,67 +186,12 @@
   text-align: right;
 }
 
-.partial {
-  position: relative;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    rgb(255, 255, 255) 0%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    rgb(255, 255, 255) 0%,
-    transparent 100%
-  );
-}
-
-.partial::after {
-  content: '';
-  position: absolute;
-  bottom: 2px;
-  left: 0;
-  right: 0;
-  height: 70px;
-  width: 100%;
-  z-index: 1;
-  background: none;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-.toggle {
-  margin-top: 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: none;
-  border: none;
-  padding: 4px 0;
-  font-size: 0.85rem;
-  font-family: var(--font-sans);
-  cursor: pointer;
-  color: var(--text-muted);
-}
-
-.toggle:hover {
-  color: var(--accent-color);
-}
-
-.chevron {
-  transition: transform 0.2s ease;
-}
-
-.chevronOpen {
-  transform: rotate(180deg);
-}
-
 /* Narrow screens: rail on the left, then company and period on one line
    and the position under them */
 @media (max-width: 640px) {
   .container {
     /* Height of the company line: the dot is centred on it */
-    --first-line: 1.75rem;
+    --first-line: var(--logo-size);
   }
 
   .container::after {
